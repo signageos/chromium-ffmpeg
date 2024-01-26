@@ -157,18 +157,18 @@ def RewriteFile(path, search_replace):
 # Extracts the Android api level from the Android config.gni.
 # Returns (api level, api 64 level).
 def GetAndroidApiLevel():
-  android_config_gni = os.path.join(CHROMIUM_ROOT_DIR, 'build', 'config',
-                                    'android', 'config.gni')
-  with open(android_config_gni, 'r') as f:
-    gni_contents = f.read()
-    api64_match = re.search('android64_ndk_api_level\s*=\s*(\d{2})',
-                            gni_contents)
-    api_match = re.search('android32_ndk_api_level\s*=\s*(\d{2})', gni_contents)
-    if not api_match or not api64_match:
-      raise Exception('Failed to find the android api level or toolchain '
-                      'version in ' + android_config_gni)
+    android_config_gni = os.path.join(CHROMIUM_ROOT_DIR, 'build', 'config',
+                                      'android', 'config.gni')
+    with open(android_config_gni, 'r') as f:
+        gni_contents = f.read()
+        api64_match = re.search('android64_ndk_api_level\s*=\s*(\d{2})',
+                                gni_contents)
+        api_match = re.search('android32_ndk_api_level\s*=\s*(\d{2})', gni_contents)
+        if not api_match or not api64_match:
+            raise Exception('Failed to find the android api level or toolchain '
+                            'version in ' + android_config_gni)
 
-    return (api_match.group(1), api64_match.group(1))
+        return (api_match.group(1), api64_match.group(1))
 
 
 # Sets up cross-compilation (regardless of host arch) for compiling Android.
@@ -599,6 +599,8 @@ def ConfigureAndBuild(target_arch, target_os, host_os, host_arch, parallel_jobs,
       '--enable-decoder=pcm_s16be,pcm_s24be,pcm_mulaw,pcm_alaw',
       '--enable-demuxer=ogg,matroska,wav,flac,mp3,mov',
       '--enable-parser=opus,vorbis,flac,mpegaudio,vp9',
+      '--enable-parser=h264',
+      '--enable-decoder=h264',
 
       # Setup include path so Chromium's libopus can be used.
       '--extra-cflags=-I' + os.path.join(CHROMIUM_ROOT_DIR,
@@ -815,7 +817,7 @@ def ConfigureAndBuild(target_arch, target_os, host_os, host_arch, parallel_jobs,
     # ld.lld, to ensure that things like cross-compilation and LTO work.
     # This does not work for ia32 and is always used on mac.
     if target_arch != 'ia32' and target_os != 'mac':
-      configure_flags['Common'].append('--extra-ldflags=-fuse-ld=lld')
+      configure_flags['Common'].append('--extra-ldflags=-fuse-ld=/home/epech/chromium/src/third_party/android_ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld')
 
   # Should be run on Mac, unless we're cross-compiling on Linux.
   if target_os == 'mac':
